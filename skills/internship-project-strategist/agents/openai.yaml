@@ -1,0 +1,6 @@
+interface:
+  display_name: "实习岗位研究与项目经历拟稿"
+  short_description: "按岗位和实习地点综合多家企业招聘要求，生成分层项目经历示例与简历文案"
+  default_prompt: "使用 $internship-project-strategist，根据我的目标岗位、实习地点和企业范围研究招聘要求，拟定至少两个项目经历示例及简历文案；必要信息缺失时先询问，不安排项目开发或实践推进。"
+policy:
+  allow_implicit_invocation: true
