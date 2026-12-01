@@ -1,6 +1,6 @@
 # Internship Offer Workflow
 
-一个面向中文实习求职的 Agent Skill：从 GitHub 项目选型、真实经历整理和旧简历改版，衔接到岗位匹配与投递预览。
+一个面向中文实习求职的统一 Agent Skill 入口：从 GitHub 项目选型、真实经历整理和旧简历改版，衔接到岗位匹配与投递预览。一次安装四项组件，日常只调用 `$internship-offer-workflow`。
 
 适用于 Codex 等支持 `SKILL.md` 的助手。组合工作流本身是指令与交接约定，不是独立运行的招聘爬虫，也不保证拿到面试或 Offer。
 
@@ -23,16 +23,35 @@
 | --- | --- | --- |
 | `internship-offer-workflow` | 包含 | 路由、GitHub 选型、旧稿改版和跨技能交接 |
 | `internship-project-strategist` | 包含 | 招聘要求研究、拟定项目与经历文案 |
-| [GetOffer](https://github.com/beautfulmt/GetOffer) | 外部安装 | 简历、JD 定制、面试准备与复盘 |
-| [boss-crawler](https://github.com/zhansan379/boss-crawler-skill) | 外部安装 | BOSS 岗位采集、匹配、材料生成与发送 |
+| [GetOffer](https://github.com/beautfulmt/GetOffer) | 安装器从官方获取 | 简历、JD 定制、面试准备与复盘 |
+| [boss-crawler](https://github.com/zhansan379/boss-crawler-skill) | 安装器从官方获取 | BOSS 岗位采集、匹配、材料生成与发送 |
 
-两个外部项目独立维护，不随本仓库重新分发。它们的许可证、运行环境、费用与服务配置以各自项目为准；引用不代表上游作者背书。
+两个外部项目独立维护，不随本仓库重新分发。安装器从各自官方仓库获取固定提交，保留其资源，不将本机已有简历或登录数据复制到其他位置。它们的许可证、运行环境、费用与服务配置以各自项目为准；引用不代表上游作者背书。
 
 ## 安装到 Codex
 
-以下操作只复制技能文件，不安装浏览器或调用模型。目标已有同名技能时先检查版本和备份，不直接覆盖。
+### 推荐：一键安装完整工作流
 
-### Windows PowerShell
+需要 Python 3.9+ 和 Git。在准备存放源码的目录运行，Windows 可使用 `python`，macOS/Linux 通常使用 `python3`：
+
+```bash
+git clone https://github.com/sunset051216/internship-offer-workflow.git
+cd internship-offer-workflow
+python scripts/install.py --dry-run
+python scripts/install.py
+```
+
+默认安装到 `$CODEX_HOME/skills`；未设置时使用 `~/.codex/skills`。可用 `--dest <技能根目录>` 指定位置。预览不联网、不写文件；正式安装先获取并验证两个上游的固定版本，再复制四项技能。任何同名目标存在时直接停止，不覆盖、不合并用户数据。此安装器不负责升级已有技能，旧目录需要先由使用者检查和备份。
+
+固定上游版本：GetOffer `f1dbf109ff37ee178583fc450ec5c19c6432edf8`；boss-crawler `122e6f632c97ab48103ff0eeef8ce976f482f28e`。安装的是技能文件；BOSS 的 Python 运行依赖、Chrome、模型配置和登录仍需按上游文档准备，安装器不会发起模型请求或投递。
+
+这是一套统一入口、模块化加载的安装包，不把四份技能正文拼成一个巨大的 SKILL.md。只有当前阶段需要的模块才会被读取。
+
+### 可选：手工安装本仓库的两项技能
+
+下面是替代方法，不需要在一键安装后重复执行。它只复制本仓库文件，外部依赖另外安装。目标已有同名技能时先检查版本和备份，不直接覆盖。
+
+#### Windows PowerShell
 
 在准备存放源码的目录中运行：
 
@@ -55,7 +74,7 @@ foreach ($offerSkillName in @('internship-offer-workflow', 'internship-project-s
 }
 ```
 
-### macOS / Linux
+#### macOS / Linux
 
 ```bash
 git clone https://github.com/sunset051216/internship-offer-workflow.git
@@ -72,9 +91,9 @@ done
 
 安装后在下一轮对话中调用；宿主未刷新时重新打开会话。其他助手请使用其实际支持的技能目录。
 
-### 安装外部依赖
+### 手工安装时的外部依赖
 
-遵循 [GetOffer 安装说明](https://github.com/beautfulmt/GetOffer#安装)，将整个 `skills/get-offer/` 安装到同一技能根目录，保留其模板与脚本。
+使用一键安装器时，两个上游的技能文件已经就位，无需重复克隆。选择手工安装时，遵循 [GetOffer 安装说明](https://github.com/beautfulmt/GetOffer#安装)，将整个 `skills/get-offer/` 安装到同一技能根目录，保留其模板与脚本。
 
 遵循 [boss-crawler 安装说明](https://github.com/zhansan379/boss-crawler-skill#readme)，将仓库作为 `boss-crawler/` 安装到同一技能根目录。首次使用该阶段前，按上游配置 Python 依赖、Chrome、登录态和模型端点。模型调用可能产生费用；不要将 API 密钥写进本仓库。
 
@@ -124,6 +143,8 @@ done
 - 简历、照片、账号、模型密钥和运行产物存放在仓库外，不作为开源示例。
 
 ## 验证范围
+
+运行安装器测试：`python -m unittest discover -s tests -v`。覆盖预览无写入、同名目录保护、下载失败不写安装目标和资源复制。另在临时技能目录进行固定上游版本的真实下载与四项组件安装检查。
 
 本仓库进行技能结构、本地引用和只读情景审查。BOSS 材料衔接曾用临时虚构样本核对消费者读取字段；这不代表跨所有上游版本的兼容性，也不代表实际网站投递、模型调用或 PDF 导出已经端到端验证。
 

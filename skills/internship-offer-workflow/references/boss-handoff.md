@@ -2,6 +2,8 @@
 
 进入 boss 后再读本文件。这里是组合流程的外部稿件接入约定，不是上游现成导入命令。原技能的脚本路径均相对 boss-crawler 根目录；用绝对路径运行，或将工作目录设为其 scripts/。
 
+运行产物路径以已安装版本的 `scripts/resume_matcher/paths.py` 为准，不自行假设全部JSON位于run根目录。一键安装器固定的版本将 `qualified_jobs.json`、`profile.json`、`resume_text.txt`、`verify_report.json` 和 `apply_log.json` 放在 `{run_dir}/state/`，材料在 `materials/`，报告与最终附件在 `deliver/`；旧版可能不同。后文提及的文件名均指通过该版本路径函数定位的文件。
+
 ## 岗位身份与基准
 
 使用该 run 的 qualified_jobs.json 从 1 开始的序号 i，保留公司、职位及岗位链接/ID（若原数据提供），不能只凭公司名匹配。先用 read_thin.py --kind ranked 查看序号。完整 JD 通过当前版本的受支持数据读取方式按选中岗位提取；不得从列表摘要补编。
